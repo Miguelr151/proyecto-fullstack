@@ -1,0 +1,28 @@
+services:
+  goapp:
+    container_name: goappdos
+    image: goappdos:1.0.0
+    build:
+      context: ./backend
+      dockerfile: go.dockerfile
+    environment:
+      DATABASE_URL: 'postgres://dbproyecto:dbproyecto@dbproyecto:5432/dbproyecto?sslmode=disable'
+    ports:
+      - '8000:8000'
+    depends_on:
+      - dbproyecto
+      
+  dbproyecto:
+    container_name: dbproyectodos
+    image: postgres:13
+    environment:
+      POSTGRES_USER: dbproyecto
+      POSTGRES_PASSWORD: dbproyecto
+      POSTGRES_DB: dbproyecto
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
