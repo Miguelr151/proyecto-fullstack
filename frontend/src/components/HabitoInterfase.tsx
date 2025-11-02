@@ -20,18 +20,14 @@ interface HabitoInterfaceProps {
 
 // --- Componente Principal ---
 const HabitoInterface: React.FC<HabitoInterfaceProps> = ({ backendName }) => {
-  // --- Constantes y Estilos ---
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
-  const colorThemes: { [key: string]: { bg: string; btn: string } } = {
-    go: { bg: 'bg-cyan-50', btn: 'bg-cyan-700 hover:bg-cyan-600' },
-    rust: { bg: 'bg-orange-50', btn: 'bg-orange-600 hover:bg-orange-500' },
-    node: { bg: 'bg-green-50', btn: 'bg-green-600 hover:bg-green-500' },
-  };
-
-  const theme = colorThemes[backendName] || {
-    bg: 'bg-gray-100',
-    btn: 'bg-gray-500 hover:bg-gray-400',
+  // 🎨 Paleta de colores moderna y coherente con la temática
+  const theme = {
+    bg: 'bg-[#E3F2FD]', // Azul claro suave
+    btnPrimary: 'bg-[#1976D2] hover:bg-[#1565C0]', // Azul acción
+    btnEdit: 'bg-[#FBC02D] hover:bg-[#F9A825]', // Amarillo para editar
+    btnDelete: 'bg-[#E53935] hover:bg-[#D32F2F]', // Rojo cuidado
   };
 
   // --- Estados del Componente ---
@@ -88,17 +84,8 @@ const HabitoInterface: React.FC<HabitoInterfaceProps> = ({ backendName }) => {
 
     setEditFormError(null);
     try {
-      await axios.put(
-        `${apiUrl}/api/${backendName}/habitos/${habitoToUpdate.id}`,
-        {
-          nombre: habitoToUpdate.nombre,
-          descripcion: habitoToUpdate.descripcion,
-          meta_frecuencia: habitoToUpdate.meta_frecuencia,
-        }
-      );
-      setHabitos(
-        habitos.map((h) => (h.id === habitoToUpdate.id ? habitoToUpdate : h))
-      );
+      await axios.put(`${apiUrl}/api/${backendName}/habitos/${habitoToUpdate.id}`, habitoToUpdate);
+      setHabitos(habitos.map((h) => (h.id === habitoToUpdate.id ? habitoToUpdate : h)));
       setHabitoToUpdate(null);
     } catch (error) {
       console.error('Error updating hábito:', error);
@@ -115,7 +102,7 @@ const HabitoInterface: React.FC<HabitoInterfaceProps> = ({ backendName }) => {
     }
   };
 
-  // --- Manejadores de Cambios para Formularios ---
+  // --- Manejadores de Cambios ---
   const handleNewHabitoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNewHabito({ ...newHabito, [e.target.name]: e.target.value });
     if (formError) setFormError(null);
@@ -130,62 +117,54 @@ const HabitoInterface: React.FC<HabitoInterfaceProps> = ({ backendName }) => {
 
   // --- Renderizado del Componente ---
   return (
-    <div className={`w-full max-w-2xl p-6 my-4 rounded-lg shadow-lg ${theme.bg}`}>
-      <div className="flex items-center gap-4 mb-6">
+    <div className={`w-full max-w-2xl p-6 my-4 rounded-2xl shadow-lg border ${theme.bg}`}>
+      {/* Cabecera con logo */}
+      <div className="flex items-center gap-4 mb-6 border-b pb-3">
         <img
-          src={`/${backendName}logo.svg`}
-          alt={`${backendName} Logo`}
-          className="w-16 h-16"
+          src="/gologo.png"
+          alt="Logo Hábitos"
+          className="w-14 h-14 rounded-full shadow-md object-cover"
         />
-        <h2 className="text-3xl font-bold text-gray-800">
-          {`${backendName.charAt(0).toUpperCase() + backendName.slice(1)} Backend`}
-        </h2>
+        <h2 className="text-3xl font-extrabold text-gray-800 tracking-tight">GO Hábitos</h2>
       </div>
 
+      {/* --- Formulario Crear / Editar --- */}
       {habitoToUpdate ? (
         <form
           onSubmit={handleUpdateHabito}
-          className="mb-6 p-4 bg-white rounded-lg shadow-md animate-fade-in"
+          className="mb-6 p-4 bg-white rounded-xl shadow-md border animate-fade-in"
         >
-          <h3 className="font-bold mb-2">
-            Editando Hábito (ID: {habitoToUpdate.id})
+          <h3 className="font-bold mb-2 text-gray-700">
+            ✏️ Editar Hábito (ID: {habitoToUpdate.id})
           </h3>
 
           {editFormError && (
-            <div
-              className="mb-2 p-2 text-sm text-red-700 bg-red-100 rounded-lg"
-              role="alert"
-            >
-              {editFormError}
-            </div>
+            <div className="mb-2 p-2 text-sm text-red-700 bg-red-100 rounded-lg">{editFormError}</div>
           )}
 
           <input
             name="nombre"
-            placeholder="Nuevo Nombre"
+            placeholder="Nuevo nombre"
             value={habitoToUpdate.nombre}
             onChange={handleUpdateHabitoChange}
-            className="mb-2 w-full p-2 border border-gray-300 rounded"
+            className="mb-2 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 outline-none"
           />
           <input
             name="descripcion"
-            placeholder="Nueva Descripción"
+            placeholder="Nueva descripción"
             value={habitoToUpdate.descripcion}
             onChange={handleUpdateHabitoChange}
-            className="mb-2 w-full p-2 border border-gray-300 rounded"
+            className="mb-2 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 outline-none"
           />
           <input
             name="meta_frecuencia"
-            placeholder="Nueva Frecuencia"
+            placeholder="Nueva frecuencia"
             value={habitoToUpdate.meta_frecuencia}
             onChange={handleUpdateHabitoChange}
-            className="mb-2 w-full p-2 border border-gray-300 rounded"
+            className="mb-2 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 outline-none"
           />
           <div className="flex gap-2">
-            <button
-              type="submit"
-              className="grow p-2 text-white bg-green-500 rounded hover:bg-green-600"
-            >
+            <button type="submit" className={`grow p-2 text-white rounded ${theme.btnPrimary}`}>
               Guardar Cambios
             </button>
             <button
@@ -198,50 +177,44 @@ const HabitoInterface: React.FC<HabitoInterfaceProps> = ({ backendName }) => {
           </div>
         </form>
       ) : (
-        <form
-          onSubmit={createHabito}
-          className="mb-6 p-4 bg-white rounded-lg shadow-md"
-        >
-          <h3 className="font-bold mb-2">Añadir Nuevo Hábito</h3>
+        <form onSubmit={createHabito} className="mb-6 p-4 bg-white rounded-xl shadow-md border">
+          <h3 className="font-bold mb-2 text-gray-700">➕ Añadir Nuevo Hábito</h3>
+
           {formError && (
-            <div
-              className="mb-2 p-2 text-sm text-red-700 bg-red-100 rounded-lg"
-              role="alert"
-            >
-              {formError}
-            </div>
+            <div className="mb-2 p-2 text-sm text-red-700 bg-red-100 rounded-lg">{formError}</div>
           )}
+
           <input
             name="nombre"
             placeholder="Nombre"
             value={newHabito.nombre}
             onChange={handleNewHabitoChange}
-            className="mb-2 w-full p-2 border border-gray-300 rounded"
+            className="mb-2 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 outline-none"
           />
           <input
             name="descripcion"
             placeholder="Descripción"
             value={newHabito.descripcion}
             onChange={handleNewHabitoChange}
-            className="mb-2 w-full p-2 border border-gray-300 rounded"
+            className="mb-2 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 outline-none"
           />
           <input
             name="meta_frecuencia"
             placeholder="Frecuencia (Ej: Diaria)"
             value={newHabito.meta_frecuencia}
             onChange={handleNewHabitoChange}
-            className="mb-2 w-full p-2 border border-gray-300 rounded"
+            className="mb-2 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-400 outline-none"
           />
           <button
             type="submit"
-            className={`w-full p-2 text-white rounded transition-colors ${theme.btn}`}
+            className={`w-full p-2 text-white rounded shadow-md transition-all ${theme.btnPrimary}`}
           >
             Añadir Hábito
           </button>
         </form>
       )}
 
-      {/* Lista de Hábitos */}
+      {/* --- Lista de Hábitos --- */}
       <div className="space-y-3">
         {isLoading ? (
           <p className="text-center text-gray-500">Cargando...</p>
@@ -249,19 +222,19 @@ const HabitoInterface: React.FC<HabitoInterfaceProps> = ({ backendName }) => {
           habitos.map((habito) => (
             <div
               key={habito.id}
-              className="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm animate-fade-in"
+              className="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border hover:shadow-md transition-all animate-fade-in"
             >
               <CardComponent habito={habito} />
               <div className="flex gap-2 ml-4">
                 <button
                   onClick={() => setHabitoToUpdate(habito)}
-                  className="text-white py-1 px-3 rounded bg-yellow-500 hover:bg-yellow-600"
+                  className={`text-white py-1 px-3 rounded ${theme.btnEdit}`}
                 >
                   Editar
                 </button>
                 <button
                   onClick={() => deleteHabito(habito.id)}
-                  className="text-white py-1 px-3 rounded bg-red-500 hover:bg-red-600"
+                  className={`text-white py-1 px-3 rounded ${theme.btnDelete}`}
                 >
                   Borrar
                 </button>
